@@ -2,13 +2,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import logging
 from functools import wraps
 
 import requests
 from django_utils.api.exceptions import ValidationError
 
 from django_captcha.models.service import Scope, Service
-from django_captcha.settings import CAPTCHA_TOKEN_HEADER_NAME, CAPTCHA_URL
+from django_captcha.settings import CAPTCHA_TOKEN_HEADER_NAME, CAPTCHA_URL, CAPTCHA_VERIFY_TIMEOUT
+
+logger = logging.getLogger(__name__)
 
 
 def verify_recaptcha(view_func):
@@ -32,12 +35,21 @@ def verify_recaptcha(view_func):
         if not captcha_token:
             raise ValidationError("Missing CAPTCHA token")
 
-        data = {"secret": service.secret_key, "response": captcha_token}
-        response = requests.post(CAPTCHA_URL, data=data)
-        result = response.json()
-        if not result.get("success"):
+        if not _token_verified(service, captcha_token):
             raise ValidationError("Invalid CAPTCHA token")
 
         return view_func(request, *args, **kwargs)
 
     return _wrapped_view
+
+
+def _token_verified(service: Service, captcha_token: str) -> bool:
+    """The siteverify answer; a timeout, connection error or unreadable answer counts as not verified."""
+    data = {"secret": service.secret_key, "response": captcha_token}
+    try:
+        response = requests.post(CAPTCHA_URL, data=data, timeout=CAPTCHA_VERIFY_TIMEOUT)
+        result = response.json()
+    except requests.RequestException as exc:  # requests' JSONDecodeError is one too
+        logger.warning("CAPTCHA verification request failed: %s", type(exc).__name__)
+        return False
+    return isinstance(result, dict) and bool(result.get("success"))

@@ -27,10 +27,12 @@ reCAPTCHA verification Django module — distribution `entirius-django-captcha`,
 - `models/` — `Service`: reCAPTCHA configuration per scope (`global` / `channel` with `channel_idx`),
   secret key, active flag.
 - `output/decorators.py` — `verify_recaptcha` view decorator: reads the token header, resolves the
-  active `Service` (channel first, global fallback), verifies against the Google siteverify API;
-  no active service configured = pass-through.
+  active `Service` (channel first, global fallback), verifies against the Google siteverify API
+  (`CAPTCHA_VERIFY_TIMEOUT`; a timeout, connection error or non-JSON answer = invalid token);
+  no active service configured = pass-through. `CAPTCHA_REQUIRED` is a `django_utils.verify_captcha` setting
+  (refuses to decorate when this app is missing) and does not change the pass-through.
 - `settings.py` — host-project overrides with defaults: `CAPTCHA_TOKEN_HEADER_NAME`
-  (`X-Recaptcha-Token`), `CAPTCHA_URL` (Google siteverify), `API_BASE_URL`.
+  (`X-Recaptcha-Token`), `CAPTCHA_URL` (Google siteverify), `CAPTCHA_VERIFY_TIMEOUT` (`5` s), `API_BASE_URL`.
 - `urls.py` — mounts an empty route list under `{API_BASE_URL}/captcha/<version>/<channel_idx>/`; the module
   exposes no endpoint of its own.
 
