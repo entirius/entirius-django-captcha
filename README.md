@@ -37,7 +37,7 @@ urlpatterns = [
 ```
 
 Optional settings: `CAPTCHA_TOKEN_HEADER_NAME` (default `X-Recaptcha-Token`), `CAPTCHA_URL` (default: the Google
-siteverify endpoint), `API_BASE_URL` (default `api`); reference in
+siteverify endpoint), `CAPTCHA_VERIFY_TIMEOUT` (seconds, default `5`), `API_BASE_URL` (default `api`); reference in
 https://github.com/entirius/entirius-django-captcha/blob/develop/AGENTS.md (section Architecture).
 
 ## Quick start
@@ -52,7 +52,8 @@ def my_view(request):
 ```
 
 The decorator reads the token from the `X-Recaptcha-Token` request header and raises a validation error when the
-token is missing or rejected. Create a `Service` record with the secret key in the Django admin to switch it on.
+token is missing or rejected, or the verification request fails or times out. Create a `Service` record with the
+secret key in the Django admin to switch it on.
 
 ## Requirements
 
