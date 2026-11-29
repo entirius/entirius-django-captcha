@@ -8,3 +8,5 @@ from django.apps import AppConfig
 class DjangoCaptchaConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "django_captcha"
+    verbose_name = "Captcha"
+    is_volkanos = True
