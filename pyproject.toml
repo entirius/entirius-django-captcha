@@ -1,6 +1,6 @@
 [project]
 name = "entirius-django-captcha"
-version = "2.0.0"
+version = "2.0.1"
 description = "reCAPTCHA verification for Entirius: a view decorator backed by per-channel service configuration"
 keywords = ["django", "recaptcha", "captcha", "security", "ecommerce", "entirius"]
 classifiers = [
